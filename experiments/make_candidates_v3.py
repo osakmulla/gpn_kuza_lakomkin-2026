@@ -79,6 +79,12 @@ code = pump * 16 + rotor * 8 + bottom * 4 + wedge * 2 + moving
 
 counts = np.bincount(code, minlength=32)
 top_codes = np.argsort(-counts)[:CLASSES]
+print("\nНайденные правила v3 (насос, ротор, забой, клинья, движение):")
+rules_2d = []
+for c in top_codes:
+    bits = [int(x) for x in format(c, '05b')]
+    rules_2d.append(bits)
+print(np.array(rules_2d))
 
 code_to_label = np.zeros(32, dtype=int)
 for one_code in range(32):

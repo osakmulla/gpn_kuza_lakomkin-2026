@@ -1,0 +1,2 @@
+window gmm ARI: 0.1136
+window kmeans ARI: 0.5208
