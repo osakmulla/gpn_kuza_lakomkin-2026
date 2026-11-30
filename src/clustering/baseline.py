@@ -4,6 +4,7 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.mixture import GaussianMixture
+from sklearn_emeans import EMeans
 
 RANDOM_STATE = 42
 N_CLUSTERS = 9
@@ -31,16 +32,28 @@ def fit_gmm(X):
                            covariance_type='full', n_init=3).fit_predict(Xs)
 
 
+def fit_emeans(X):
+    Xs = StandardScaler().fit_transform(X)
+    model = EMeans(n_clusters=N_CLUSTERS, n_epochs=5, random_state=RANDOM_STATE)
+    return model.fit_predict(Xs)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--features', default='state', choices=['state', 'window', 'full'])
-    parser.add_argument('--model', default='kmeans', choices=['kmeans', 'gmm'])
+    parser.add_argument('--model', default='kmeans', choices=['kmeans', 'emeans', 'gmm'])
     parser.add_argument('--out', default='submission.csv')
     args = parser.parse_args()
 
     df = load_features(args.features)
     X = get_feature_matrix(df)
-    labels = fit_kmeans(X) if args.model == 'kmeans' else fit_gmm(X)
+
+    if args.model == 'kmeans':
+        labels = fit_kmeans(X)
+    elif args.model == 'emeans':
+        labels = fit_emeans(X)
+    else:
+        labels = fit_gmm(X)
 
     pd.DataFrame({'ID': df['ID'].astype(int), 'class': labels.astype(int)}).to_csv(args.out, index=False)
     pd.Series(labels).value_counts().sort_index().to_csv('clusters_report.txt', header=False)

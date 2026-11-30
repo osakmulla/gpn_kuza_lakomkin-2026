@@ -16,7 +16,7 @@ def main():
     Xs = StandardScaler().fit_transform(X)
     labels = KMeans(n_clusters=N_CLUSTERS, random_state=RANDOM_STATE, n_init=10, max_iter=500).fit_predict(Xs)
 
-    submission = pd.DataFrame({'ID': df['ID'].astype(int), 'class': labels.astype(int)})
+    submission = pd.DataFrame({'ID': df['ID'].astype(int), 'operation': labels.astype(int)})
     submission.to_csv('submission.csv', index=False)
 
 
